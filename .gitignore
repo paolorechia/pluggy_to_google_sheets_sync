@@ -1,2 +1,5 @@
 .venv
 .env
+credentials.json
+service_account.json
+**/__pycache__/**

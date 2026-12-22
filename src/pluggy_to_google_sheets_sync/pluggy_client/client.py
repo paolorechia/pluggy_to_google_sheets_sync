@@ -18,12 +18,19 @@ class PluggyClient:
         )
         self._api_key = response.json()["apiKey"]
 
-    def _list_transactions(self, accountId, dateFrom, dateTo):
+    def _list_transactions(self, accountId: str, dateFrom: str, dateTo: str) -> list[dict]:
         next = -1
+        results = []
         while next is not None:
             response = requests.get(
                 f"{self._base_api_url}/v2/transactions",
                 params={
-                    
+                    "accountId": accountId,
+                    "dateFrom": dateFrom,
+                    "dateTo": dateTo
                 }
             )
+            j = response.json()
+            results.extend(["results"])
+            next = j["next"]
+        return results
