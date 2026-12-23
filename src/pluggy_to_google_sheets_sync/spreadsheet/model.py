@@ -1,7 +1,7 @@
-from dataclasses import dataclass
+from pydantic import BaseModel
 
-@dataclass
-class InputRow:
+
+class InputRow(BaseModel):
     item_id: str
     account_id: str
     bank: str

@@ -13,7 +13,9 @@ dependencies = [
     "google-auth-httplib2>=0.4.4",
     "google-auth-oauthlib>=1.6.0",
     "pandas>=3.1.2",
+    "pydantic>=2.14.4",
     "requests>=2.34.2",
+    "ruff>=0.17.8",
 ]
 
 [project.scripts]

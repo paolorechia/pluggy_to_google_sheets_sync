@@ -1,5 +1,8 @@
 import requests
 
+from pluggy_to_google_sheets_sync.pluggy_client.model import PluggyTransaction
+
+
 class PluggyClient:
     """Pluggy Client."""
 
@@ -7,30 +10,31 @@ class PluggyClient:
         self._base_api_url = "https://api.pluggy.ai"
         self._client_id = client_id
         self._client_secret = client_secret
+        self._get_api_key()
 
     def _get_api_key(self):
-        response = requests.get(
+        response = requests.post(
             f"{self._base_api_url}/auth",
-            json={
-                "clientId": self._client_id,
-                "clientSecret": self._client_secret
-            }
+            json={"clientId": self._client_id, "clientSecret": self._client_secret},
         )
-        self._api_key = response.json()["apiKey"]
+        j = response.json()
+        print(j)
+        self._api_key = j["apiKey"]
 
-    def _list_transactions(self, accountId: str, dateFrom: str, dateTo: str) -> list[dict]:
+    def list_transactions(
+        self, accountId: str, dateFrom: str, dateTo: str
+    ) -> list[PluggyTransaction]:
         next = -1
         results = []
         while next is not None:
             response = requests.get(
                 f"{self._base_api_url}/v2/transactions",
-                params={
-                    "accountId": accountId,
-                    "dateFrom": dateFrom,
-                    "dateTo": dateTo
-                }
+                params={"accountId": accountId, "dateFrom": dateFrom, "dateTo": dateTo},
+                headers={"X-API-KEY": self._api_key},
             )
             j = response.json()
-            results.extend(["results"])
-            next = j["next"]
-        return results
+            print(j)
+            results.extend(j["results"])
+            next = j.get("next")
+        print("Retrieved results", results)
+        return [PluggyTransaction(**result) for result in results]
